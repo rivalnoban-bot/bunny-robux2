@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐰 Bunny Robux | 버니 로벅스 계산기</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Jua (귀여운 타이틀용) & Pretendard/Noto Sans KR (가독성 본문용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bunny: {
+              bgStart: '#FFE6EF',
+              bgEnd: '#FFD1E3',
+              bg: '#FFF4F7',
+              pinkLight: '#FFE4EC',
+              pink: '#FF6B9D',
+              pinkDark: '#F24C86',
+              choco: '#3B1E1E',
+              chocoLight: '#5C3A31',
+              carrot: '#FF7B29',
+              carrotLight: '#FFF0E5',
+              cream: '#FFFDFB'
+            }
+          },
+          fontFamily: {
+            title: ['"Jua"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          boxShadow: {
+            'choco': '0 6px 0 #3B1E1E',
+            'choco-sm': '0 4px 0 #3B1E1E',
+            'choco-lg': '0 8px 0 #3B1E1E',
+            'soft-pink': '0 10px 25px -5px rgba(255, 107, 157, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(160deg, #FFE6EF 0%, #FFD1E3 100%);
+      background-attachment: fixed;
+      color: #3B1E1E;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 배너 타이틀 입체 텍스트 효과 */
+    .title-stroke-pink {
+      background: linear-gradient(180deg, #FF9EC0 0%, #FF6B9D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(-2px -2px 0 #3B1E1E) 
+              drop-shadow(2px -2px 0 #3B1E1E) 
+              drop-shadow(-2px 2px 0 #3B1E1E) 
+              drop-shadow(2px 2px 0 #3B1E1E) 
+              drop-shadow(0px 4px 0 #3B1E1E);
+    }
+    .title-stroke-white {
+      color: #FFFFFF;
+      text-shadow: 
+        -2px -2px 0 #3B1E1E,  
+         2px -2px 0 #3B1E1E,
+        -2px  2px 0 #3B1E1E,
+         2px  2px 0 #3B1E1E,
+         0px  4px 0 #3B1E1E;
+    }
+
+    /* GIF 느낌의 깡총 & 둥둥 애니메이션 */
+    @keyframes bunnyHop {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      40% { transform: translateY(-10px) rotate(-3deg); }
+      60% { transform: translateY(-4px) rotate(2deg); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(6deg); }
+    }
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .animate-hop {
+      animation: bunnyHop 2.1s ease-in-out infinite;
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatSlow 4.5s ease-in-out 1.5s infinite;
+    }
+    .animate-heart {
+      animation: pulseHeart 1.8s ease-in-out infinite;
+    }
+
+    /* 숫자 입력 화살표 제거 */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* 버튼 클릭 효과 */
+    .btn-press {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #3B1E1E;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-bunny-pink selection:text-white">
+
+  <!-- 배경 장식 요소 (GIF 느낌의 당근, 하트, 반짝이) -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="absolute top-12 left-4 sm:left-12 text-3xl sm:text-4xl opacity-85 animate-float select-none">🥕</div>
+    <div class="absolute top-20 left-1/3 text-xl opacity-75 animate-heart select-none">✨</div>
+    <div class="absolute top-28 right-6 sm:right-16 text-2xl sm:text-3xl opacity-90 animate-heart select-none">💖</div>
+    <div class="absolute bottom-24 left-6 sm:left-16 text-3xl sm:text-4xl opacity-80 animate-float-delayed select-none">🥕</div>
+    <div class="absolute bottom-36 right-1/4 text-xl opacity-75 animate-float select-none">✨</div>
+    <div class="absolute bottom-16 right-8 sm:right-20 text-2xl sm:text-3xl opacity-85 animate-float select-none">💗</div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <main class="relative z-10 w-full max-w-2xl mx-auto px-4 pt-6 pb-12 sm:pt-10">
+    
+    <!-- 상단 디스코드 브랜드 바 -->
+    <div class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border-2 border-bunny-choco shadow-sm">
+        <!-- 디스코드 아이콘 SVG -->
+        <svg class="w-5 h-5 text-bunny-choco" viewBox="0 0 127.14 96.36" fill="currentColor">
+          <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
+        </svg>
+        <span class="font-black tracking-wider text-xs sm:text-sm text-bunny-choco">DISCORD BUNNYROBUX</span>
+      </div>
+
+      <!-- 시세 설정 토글 버튼 -->
+      <button id="toggleRateBtn" type="button" class="btn-press flex items-center gap-1.5 bg-white hover:bg-bunny-pinkLight text-bunny-choco font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-bunny-choco shadow-choco-sm cursor-pointer">
+        <span>⚙️ 기준 시세 설정</span>
+      </button>
+    </div>
+
+    <!-- 히어로 배너 영역 -->
+    <header class="bg-gradient-to-b from-white/95 to-bunny-pinkLight/90 backdrop-blur-md rounded-3xl border-[3px] border-bunny-choco shadow-choco-lg p-6 sm:p-8 mb-6 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+        
+        <!-- 왼쪽 타이틀 & 초대링크 -->
+        <div class="text-center sm:text-left flex-1">
+          <!-- 상단 알약 뱃지 -->
+          <div class="inline-flex items-center gap-1.5 bg-white px-4 py-1.5 rounded-full border-2 border-bunny-choco shadow-sm mb-3">
+            <span class="font-title text-base sm:text-lg text-bunny-choco">로벅스 구하러</span>
+            <span class="font-title text-base sm:text-lg text-bunny-pinkDark">깡총!</span>
+          </div>
+
+          <!-- 메인 타이틀 -->
+          <h1 class="font-title text-4xl sm:text-5xl tracking-tight leading-tight mb-2 select-none">
+            <span class="title-stroke-pink">버니</span><span class="title-stroke-white">로벅스</span>
+          </h1>
+          <p class="font-bold text-bunny-chocoLight text-sm sm:text-base mb-4">
+            🐰 <span class="font-black">Bunny Robux</span> 실시간 간편 견적 계산기
+          </p>
+
+          <!-- 디스코드 링크 복사 알약 버튼 -->
+          <button id="copyDiscordBtn" type="button" title="클릭하여 서버 주소 복사" class="btn-press inline-flex items-center bg-bunny-choco hover:bg-bunny-chocoLight text-white rounded-full p-1 pl-4 pr-1.5 shadow-md max-w-full cursor-pointer group">
+            <span class="text-xs sm:text-sm font-bold tracking-tight truncate mr-2">
+              https://discord.gg/<span class="text-bunny-pink group-hover:underline">bunny-robux</span>
+            </span>
+            <span class="bg-white text-bunny-choco rounded-full w-7 h-7 flex items-center justify-center font-black text-sm shrink-0">
+              →
+            </span>
+          </button>
+        </div>
+
+        <!-- 오른쪽 귀여운 버니 SVG 일러스트 (깡총 애니메이션) -->
+        <div class="relative shrink-0 animate-hop">
+          <div class="w-32 h-32 sm:w-36 sm:h-36 bg-white rounded-full border-[3px] border-bunny-choco flex items-center justify-center shadow-inner relative">
+            <svg viewBox="0 0 160 160" class="w-28 h-28 sm:w-32 sm:h-32 overflow-visible">
+              <ellipse cx="62" cy="36" rx="13" ry="30" transform="rotate(-10 62 36)" fill="#FFFFFF" stroke="#3B1E1E" stroke-width="4.5"/>
+              <ellipse cx="62" cy="37" rx="6.5" ry="20" transform="rotate(-10 62 37)" fill="#FFB6C8"/>
+              <ellipse cx="98" cy="36" rx="13" ry="30" transform="rotate(10 98 36)" fill="#FFFFFF" stroke="#3B1E1E" stroke-width="4.5"/>
+              <ellipse cx="98" cy="37" rx="6.5" ry="20" transform="rotate(10 98 37)" fill="#FFB6C8"/>
+              <ellipse cx="80" cy="122" rx="34" ry="26" fill="#FFFFFF" stroke="#3B1E1E" stroke-width="4.5"/>
+              <ellipse cx="80" cy="82" rx="42" ry="34" fill="#FFFFFF" stroke="#3B1E1E" stroke-width="4.5"/>
+              <ellipse cx="53" cy="89" rx="7" ry="4.5" fill="#FF9EB8" opacity="0.85"/>
+              <ellipse cx="107" cy="89" rx="7" ry="4.5" fill="#FF9EB8" opacity="0.85"/>
+              <circle cx="62" cy="79" r="5.5" fill="#3B1E1E"/>
+              <circle cx="60.5" cy="77" r="2" fill="#FFFFFF"/>
+              <circle cx="98" cy="79" r="5.5" fill="#3B1E1E"/>
+              <circle cx="96.5" cy="77" r="2" fill="#FFFFFF"/>
+              <ellipse cx="80" cy="85" rx="3.2" ry="2.2" fill="#FF6B9D"/>
+              <path d="M74 89 Q77 93 80 89 Q83 93 86 89" fill="none" stroke="#3B1E1E" stroke-width="3" stroke-linecap="round"/>
+              <path d="M88 103 C85 93, 93 90, 94 100 C98 91, 105 95, 98 104" fill="#5CCB68" stroke="#3B1E1E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M83 103 C91 100, 101 106, 97 115 C93 125, 79 138, 72 135 C66 132, 74 107, 83 103 Z" fill="#FF7B29" stroke="#3B1E1E" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M82 112 L88 115 M77 121 L82 123" stroke="#3B1E1E" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="66" cy="117" rx="9" ry="7" fill="#FFFFFF" stroke="#3B1E1E" stroke-width="3.8"/>
+              <ellipse cx="95" cy="121" rx="9" ry="7" fill="#FFFFFF" stroke="#3B1E1E" stroke-width="3.8"/>
+            </svg>
+          </div>
+          <span class="absolute -top-1 -right-1 text-xl animate-heart">💖</span>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- 기준 시세 설정 패널 (접이식) -->
+    <section id="ratePanel" class="hidden bg-white rounded-3xl border-[3px] border-bunny-choco shadow-choco p-5 mb-6 transition-all">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-title text-xl text-bunny-choco flex items-center gap-1.5">
+          <span>⚙️</span> 기준 시세 변경하기
+        </h2>
+        <button id="resetRateBtn" type="button" class="text-xs font-bold bg-bunny-pinkLight hover:bg-bunny-pink hover:text-white text-bunny-choco px-3 py-1 rounded-full border border-bunny-choco transition-colors cursor-pointer">
+          기본값(1만원 = 1,300R$) 복원
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+        <div>
+          <label for="baseKrwInput" class="block text-xs font-bold text-bunny-chocoLight mb-1">기준 금액 (원)</label>
+          <div class="relative">
+            <input id="baseKrwInput" type="number" value="10000" min="100" step="100" class="w-full bg-bunny-bg border-2 border-bunny-choco rounded-2xl px-4 py-2.5 font-black text-bunny-choco focus:outline-none focus:ring-2 focus:ring-bunny-pink" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-sm text-bunny-chocoLight">원</span>
+          </div>
+        </div>
+        <div>
+          <label for="baseRobuxInput" class="block text-xs font-bold text-bunny-chocoLight mb-1">지급 로벅스 (R$)</label>
+          <div class="relative">
+            <input id="baseRobuxInput" type="number" value="1300" min="1" step="10" class="w-full bg-bunny-bg border-2 border-bunny-choco rounded-2xl px-4 py-2.5 font-black text-bunny-choco focus:outline-none focus:ring-2 focus:ring-bunny-pink" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-sm text-bunny-carrot">R$</span>
+          </div>
+        </div>
+      </div>
+      <p class="text-xs text-bunny-chocoLight mt-2.5">
+        * 현재 1로벅스당 약 <span id="unitPriceText" class="font-black text-bunny-pinkDark">7.69원</span> 비율로 계산됩니다.
+      </p>
+    </section>
+
+    <!-- 핵심 양방향 계산기 카드 -->
+    <section class="bg-white rounded-3xl border-[3px] border-bunny-choco shadow-choco-lg p-5 sm:p-7 mb-6">
+      
+      <!-- 상단 안내 & 30% 수수료 옵션 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-dashed border-bunny-pinkLight">
+        <div class="flex items-center gap-2">
+          <span class="bg-bunny-carrotLight text-bunny-carrot border border-bunny-carrot font-black text-xs px-3 py-1 rounded-full">
+            현재 비율: <span id="currentRateBadge">10,000원 = 1,300 R$</span>
+          </span>
+        </div>
+
+        <!-- 로블록스 게임패스 30% 수수료 포함 토글 -->
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-bunny-bg px-3 py-1.5 rounded-full border border-bunny-pink">
+          <input id="taxToggle" type="checkbox" class="w-4 h-4 accent-bunny-pinkDark rounded cursor-pointer" />
+          <span class="text-xs font-bold text-bunny-choco">게임패스 30% 수수료 포함</span>
+        </label>
+      </div>
+
+      <!-- 입력 영역 1: 로벅스 입력 -->
+      <div class="space-y-4">
+        <div class="bg-bunny-bg rounded-2xl border-2 border-bunny-choco p-4 focus-within:ring-4 focus-within:ring-bunny-pink/40 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="robuxInput" class="text-xs sm:text-sm font-black text-bunny-choco flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-bunny-carrot" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3l6.8 3.8v7.8L12 19.7l-6.8-3.8V8.1L12 4.3zM9 9v6h6V9H9z"/>
+              </svg>
+              <span>로벅스 수량 (Robux)</span>
+            </label>
+            <button id="clearBtn" type="button" class="text-xs font-bold text-bunny-chocoLight hover:text-bunny-pinkDark underline cursor-pointer">
+              초기화
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input 
+              id="robuxInput" 
+              type="number" 
+              inputmode="numeric"
+              placeholder="예: 700" 
+              value="700"
+              class="w-full bg-transparent text-3xl sm:text-4xl font-black text-bunny-choco placeholder:text-bunny-choco/25 focus:outline-none"
+            />
+            <span class="font-title text-2xl sm:text-3xl text-bunny-carrot shrink-0">R$</span>
+          </div>
+        </div>
+
+        <!-- 양방향 전환 아이콘 -->
+        <div class="flex justify-center -my-2 relative z-10">
+          <div class="bg-bunny-pink text-white w-10 h-10 rounded-full border-2 border-bunny-choco shadow-choco-sm flex items-center justify-center font-black text-lg select-none">
+            ⇅
+          </div>
+        </div>
+
+        <!-- 입력 영역 2: 원화(KRW) 입력 및 결과 -->
+        <div class="bg-bunny-carrotLight/60 rounded-2xl border-2 border-bunny-choco p-4 focus-within:ring-4 focus-within:ring-bunny-carrot/30 transition-all">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="krwInput" class="text-xs sm:text-sm font-black text-bunny-choco flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-bunny-choco text-white text-[10px] font-black">₩</span>
+              <span>결제 금액 (원 / KRW)</span>
+            </label>
+            <span id="exactDetailText" class="text-xs font-bold text-bunny-chocoLight">
+              정확히 5,384.6원
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input 
+              id="krwInput" 
+              type="number" 
+              inputmode="numeric"
+              placeholder="금액 입력" 
+              class="w-full bg-transparent text-3xl sm:text-4xl font-black text-bunny-pinkDark placeholder:text-bunny-choco/25 focus:outline-none"
+            />
+            <span class="font-title text-2xl sm:text-3xl text-bunny-choco shrink-0">원</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 수수료 안내 배너 (체크 시 활성화) -->
+      <div id="taxInfoBox" class="hidden mt-4 bg-bunny-pinkLight/70 border-2 border-bunny-pink rounded-2xl p-3.5 text-xs sm:text-sm text-bunny-choco">
+        <p class="font-bold flex items-center gap-1.5">
+          <span>📌</span> 게임패스 30% 수수료 포함 안내
+        </p>
+        <p class="mt-1 text-bunny-chocoLight leading-relaxed">
+          순수 <strong id="netRobuxDisplay" class="text-bunny-choco">700 R$</strong>를 받기 위해 게임패스 가격을 <strong id="grossRobuxDisplay" class="text-bunny-pinkDark underline">1,000 R$</strong>로 설정했을 때의 기준 금액입니다.
+        </p>
+      </div>
+
+      <!-- 자주 찾는 수량 원클릭 버튼 -->
+      <div class="mt-6 space-y-3">
+        <div>
+          <p class="text-xs font-black text-bunny-chocoLight mb-2 flex items-center gap-1">
+            <span>🥕 로벅스 수량 빠른 선택</span>
+          </p>
+          <div class="grid grid-cols-4 gap-2" id="presetButtons">
+            <button type="button" data-robux="100" class="preset-btn btn-press bg-white hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">100 R$</button>
+            <button type="button" data-robux="400" class="preset-btn btn-press bg-white hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">400 R$</button>
+            <button type="button" data-robux="700" class="preset-btn btn-press bg-bunny-pink text-white font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">700 R$</button>
+            <button type="button" data-robux="900" class="preset-btn btn-press bg-white hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">900 R$</button>
+            <button type="button" data-robux="1300" class="preset-btn btn-press bg-bunny-carrotLight hover:bg-bunny-carrot hover:text-white text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">1,300 R$</button>
+            <button type="button" data-robux="2600" class="preset-btn btn-press bg-white hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">2,600 R$</button>
+            <button type="button" data-robux="5000" class="preset-btn btn-press bg-white hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">5,000 R$</button>
+            <button type="button" data-robux="10000" class="preset-btn btn-press bg-white hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2.5 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">10,000 R$</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-black text-bunny-chocoLight mb-2 flex items-center gap-1">
+            <span>💰 금액별 빠른 선택</span>
+          </p>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-krw="5000" class="krw-preset-btn btn-press bg-bunny-bg hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">5,000원</button>
+            <button type="button" data-krw="10000" class="krw-preset-btn btn-press bg-bunny-bg hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">10,000원</button>
+            <button type="button" data-krw="30000" class="krw-preset-btn btn-press bg-bunny-bg hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">30,000원</button>
+            <button type="button" data-krw="50000" class="krw-preset-btn btn-press bg-bunny-bg hover:bg-bunny-pinkLight text-bunny-choco font-black text-xs sm:text-sm py-2 rounded-xl border-2 border-bunny-choco shadow-choco-sm cursor-pointer">50,000원</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 디스코드 티켓용 견적 복사 버튼 -->
+      <div class="mt-6 pt-5 border-t-2 border-bunny-pinkLight">
+        <button id="copyQuoteBtn" type="button" class="btn-press w-full bg-bunny-choco hover:bg-bunny-chocoLight text-white font-title text-lg sm:text-xl py-3.5 px-6 rounded-2xl border-2 border-bunny-choco shadow-choco flex items-center justify-center gap-2 cursor-pointer">
+          <span>📋 디스코드 티켓용 견적 복사하기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 한눈에 보는 시세표 -->
+    <section class="bg-white rounded-3xl border-[3px] border-bunny-choco shadow-choco p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-title text-xl sm:text-2xl text-bunny-choco flex items-center gap-2">
+          <span>📊</span> 한눈에 보는 버니 시세표
+        </h2>
+        <span class="text-xs font-bold text-bunny-chocoLight bg-bunny-bg px-2.5 py-1 rounded-full border border-bunny-pink">
+          행 클릭 시 자동 입력
+        </span>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border-2 border-bunny-choco">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-bunny-pinkLight text-bunny-choco text-xs sm:text-sm font-black border-b-2 border-bunny-choco">
+              <th class="py-3 px-4">로벅스 수량</th>
+              <th class="py-3 px-4 text-right">예상 금액 (반올림)</th>
+              <th class="py-3 px-4 text-right hidden sm:table-cell">정확한 금액</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody" class="divide-y divide-bunny-pinkLight text-sm sm:text-base font-bold">
+            <!-- JS로 자동 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="relative z-10 text-center pb-8 px-4 text-xs sm:text-sm text-bunny-chocoLight font-medium">
+    <p class="font-bold text-bunny-choco mb-1">🐰 Bunny Robux (버니 로벅스)</p>
+    <p>문의 및 구매는 공식 디스코드 서버(<span class="underline font-bold">discord.gg/bunny-robux</span>) 티켓을 이용해주세요!</p>
+  </footer>
+
+  <!-- 토스트 알림 메시지 박스 -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="bg-bunny-choco text-white font-bold text-sm px-5 py-3 rounded-full border-2 border-white shadow-xl flex items-center gap-2 whitespace-nowrap">
+      <span>🐰</span>
+      <span id="toastMessage">복사되었습니다!</span>
+    </div>
+  </div>
+
+  <script>
+    // localStorage에서 저장된 기준 시세 불러오기
+    const savedBaseKrw = Number(localStorage.getItem('bunny_baseKrw')) || 10000;
+    const savedBaseRobux = Number(localStorage.getItem('bunny_baseRobux')) || 1300;
+
+    // 상태 관리 객체
+    const state = {
+      baseKrw: savedBaseKrw,
+      baseRobux: savedBaseRobux,
+      robux: 700,
+      includeTax: false
+    };
+
+    // DOM 요소 참조
+    const els = {
+      toggleRateBtn: document.getElementById('toggleRateBtn'),
+      ratePanel: document.getElementById('ratePanel'),
+      resetRateBtn: document.getElementById('resetRateBtn'),
+      baseKrwInput: document.getElementById('baseKrwInput'),
+      baseRobuxInput: document.getElementById('baseRobuxInput'),
+      unitPriceText: document.getElementById('unitPriceText'),
+      currentRateBadge: document.getElementById('currentRateBadge'),
+      taxToggle: document.getElementById('taxToggle'),
+      taxInfoBox: document.getElementById('taxInfoBox'),
+      netRobuxDisplay: document.getElementById('netRobuxDisplay'),
+      grossRobuxDisplay: document.getElementById('grossRobuxDisplay'),
+      robuxInput: document.getElementById('robuxInput'),
+      krwInput: document.getElementById('krwInput'),
+      exactDetailText: document.getElementById('exactDetailText'),
+      clearBtn: document.getElementById('clearBtn'),
+      presetBtns: document.querySelectorAll('.preset-btn'),
+      krwPresetBtns: document.querySelectorAll('.krw-preset-btn'),
+      copyQuoteBtn: document.getElementById('copyQuoteBtn'),
+      copyDiscordBtn: document.getElementById('copyDiscordBtn'),
+      priceTableBody: document.getElementById('priceTableBody'),
+      toastBox: document.getElementById('toastBox'),
+      toastMessage: document.getElementById('toastMessage')
+    };
+
+    // 초기 시세 입력창 동기화
+    els.baseKrwInput.value = state.baseKrw;
+    els.baseRobuxInput.value = state.baseRobux;
+
+    // 토스트 알림 함수
+    let toastTimer = null;
+    function showToast(message) {
+      els.toastMessage.textContent = message;
+      els.toastBox.classList.remove('opacity-0', 'translate-y-4');
+      els.toastBox.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toastBox.classList.remove('opacity-100', 'translate-y-0');
+        els.toastBox.classList.add('opacity-0', 'translate-y-4');
+      }, 2400);
+    }
+
+    // 클립보드 복사 유틸리티 (iFrame 안전 호환)
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해주세요.');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // 1로벅스당 단가 계산
+    function getUnitPrice() {
+      if (!state.baseRobux || state.baseRobux <= 0) return 0;
+      return state.baseKrw / state.baseRobux;
+    }
+
+    // 실제 결제 대상 로벅스 (수수료 옵션 반영)
+    function getEffectiveRobux(netRobux) {
+      if (!state.includeTax) return netRobux;
+      return Math.ceil(netRobux / 0.7);
+    }
+
+    // 로벅스 입력 기준 -> 원화 계산 및 UI 업데이트
+    function updateFromRobux(robuxVal) {
+      const cleanRobux = Math.max(0, Number(robuxVal) || 0);
+      state.robux = cleanRobux;
+
+      const effectiveRobux = getEffectiveRobux(cleanRobux);
+      const exactKrw = effectiveRobux * getUnitPrice();
+      const roundedKrw = Math.round(exactKrw);
+
+      els.krwInput.value = cleanRobux === 0 ? '' : roundedKrw;
+      els.exactDetailText.textContent = cleanRobux === 0 
+        ? '0원' 
+        : `정확히 ${exactKrw.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}원`;
+
+      if (state.includeTax) {
+        els.taxInfoBox.classList.remove('hidden');
+        els.netRobuxDisplay.textContent = `${cleanRobux.toLocaleString('ko-KR')} R$`;
+        els.grossRobuxDisplay.textContent = `${effectiveRobux.toLocaleString('ko-KR')} R$`;
+      } else {
+        els.taxInfoBox.classList.add('hidden');
+      }
+
+      highlightActivePreset(cleanRobux);
+    }
+
+    // 원화 입력 기준 -> 로벅스 역계산 및 UI 업데이트
+    function updateFromKrw(krwVal) {
+      const cleanKrw = Math.max(0, Number(krwVal) || 0);
+      const unitPrice = getUnitPrice();
+      if (unitPrice <= 0) return;
+
+      let rawRobux = cleanKrw / unitPrice;
+      if (state.includeTax) {
+        rawRobux = rawRobux * 0.7;
+      }
+
+      const calculatedRobux = Math.floor(rawRobux);
+      state.robux = calculatedRobux;
+      els.robuxInput.value = cleanKrw === 0 ? '' : calculatedRobux;
+
+      const effectiveRobux = getEffectiveRobux(calculatedRobux);
+      const exactKrw = effectiveRobux * unitPrice;
+      els.exactDetailText.textContent = cleanKrw === 0 
+        ? '0원' 
+        : `정확히 ${exactKrw.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}원`;
+
+      if (state.includeTax) {
+        els.taxInfoBox.classList.remove('hidden');
+        els.netRobuxDisplay.textContent = `${calculatedRobux.toLocaleString('ko-KR')} R$`;
+        els.grossRobuxDisplay.textContent = `${effectiveRobux.toLocaleString('ko-KR')} R$`;
+      } else {
+        els.taxInfoBox.classList.add('hidden');
+      }
+
+      highlightActivePreset(calculatedRobux);
+    }
+
+    // 프리셋 버튼 활성화 스타일 표시
+    function highlightActivePreset(currentRobux) {
+      els.presetBtns.forEach(btn => {
+        const val = Number(btn.dataset.robux);
+        if (val === currentRobux) {
+          btn.classList.remove('bg-white', 'bg-bunny-carrotLight', 'text-bunny-choco');
+          btn.classList.add('bg-bunny-pink', 'text-white');
+        } else {
+          btn.classList.remove('bg-bunny-pink', 'text-white');
+          if (val === state.baseRobux) {
+            btn.classList.add('bg-bunny-carrotLight', 'text-bunny-choco');
+          } else {
+            btn.classList.add('bg-white', 'text-bunny-choco');
+          }
+        }
+      });
+    }
+
+    // 하단 시세표 렌더링
+    function renderPriceTable() {
+      const sampleAmounts = [100, 300, 500, 700, 900, 1000, 1300, 2000, 3000, 5000];
+      const unitPrice = getUnitPrice();
+      els.priceTableBody.innerHTML = '';
+
+      sampleAmounts.forEach(amount => {
+        const effective = getEffectiveRobux(amount);
+        const exact = effective * unitPrice;
+        const rounded = Math.round(exact);
+        const isBase = amount === state.baseRobux && !state.includeTax;
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition-colors hover:bg-bunny-pinkLight/50 ${isBase ? 'bg-bunny-carrotLight/50' : 'bg-white'}`;
+        tr.innerHTML = `
+          <td class="py-3 px-4 flex items-center gap-2">
+            <span class="text-bunny-carrot font-black">${amount.toLocaleString('ko-KR')} R$</span>
+            ${isBase ? '<span class="text-[11px] bg-bunny-carrot text-white px-2 py-0.5 rounded-full font-bold">기준</span>' : ''}
+            ${state.includeTax ? `<span class="text-[11px] text-bunny-chocoLight font-normal">(패스 ${effective.toLocaleString()}R$)</span>` : ''}
+          </td>
+          <td class="py-3 px-4 text-right font-black text-bunny-choco">
+            ${rounded.toLocaleString('ko-KR')}원
+          </td>
+          <td class="py-3 px-4 text-right text-xs text-bunny-chocoLight hidden sm:table-cell">
+            ${exact.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}원
+          </td>
+        `;
+
+        tr.addEventListener('click', () => {
+          els.robuxInput.value = amount;
+          updateFromRobux(amount);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast(`${amount.toLocaleString('ko-KR')} R$ 견적이 입력되었습니다!`);
+        });
+
+        els.priceTableBody.appendChild(tr);
+      });
+    }
+
+    // 기준 시세 변경 반영 및 localStorage 저장
+    function updateRateDisplay() {
+      localStorage.setItem('bunny_baseKrw', state.baseKrw);
+      localStorage.setItem('bunny_baseRobux', state.baseRobux);
+      const unitPrice = getUnitPrice();
+      els.unitPriceText.textContent = `${unitPrice.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}원`;
+      els.currentRateBadge.textContent = `${state.baseKrw.toLocaleString('ko-KR')}원 = ${state.baseRobux.toLocaleString('ko-KR')} R$`;
+      updateFromRobux(els.robuxInput.value);
+      renderPriceTable();
+    }
+
+    // 이벤트 리스너 연결
+    els.toggleRateBtn.addEventListener('click', () => {
+      els.ratePanel.classList.toggle('hidden');
+    });
+
+    els.resetRateBtn.addEventListener('click', () => {
+      state.baseKrw = 10000;
+      state.baseRobux = 1300;
+      els.baseKrwInput.value = 10000;
+      els.baseRobuxInput.value = 1300;
+      updateRateDisplay();
+      showToast('기본 시세(1만원 = 1,300 R$)로 복원되었습니다.');
+    });
+
+    els.baseKrwInput.addEventListener('input', (e) => {
+      state.baseKrw = Math.max(1, Number(e.target.value) || 0);
+      updateRateDisplay();
+    });
+
+    els.baseRobuxInput.addEventListener('input', (e) => {
+      state.baseRobux = Math.max(1, Number(e.target.value) || 0);
+      updateRateDisplay();
+    });
+
+    els.robuxInput.addEventListener('input', (e) => {
+      updateFromRobux(e.target.value);
+    });
+
+    els.krwInput.addEventListener('input', (e) => {
+      updateFromKrw(e.target.value);
+    });
+
+    els.taxToggle.addEventListener('change', (e) => {
+      state.includeTax = e.target.checked;
+      updateFromRobux(els.robuxInput.value);
+      renderPriceTable();
+    });
+
+    els.clearBtn.addEventListener('click', () => {
+      els.robuxInput.value = '';
+      els.krwInput.value = '';
+      state.robux = 0;
+      els.exactDetailText.textContent = '0원';
+      highlightActivePreset(0);
+      els.robuxInput.focus();
+    });
+
+    els.presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.robux);
+        els.robuxInput.value = val;
+        updateFromRobux(val);
+      });
+    });
+
+    els.krwPresetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const krwVal = Number(btn.dataset.krw);
+        els.krwInput.value = krwVal;
+        updateFromKrw(krwVal);
+      });
+    });
+
+    els.copyDiscordBtn.addEventListener('click', () => {
+      copyTextToClipboard('https://discord.gg/bunny-robux', '디스코드 초대 링크가 복사되었습니다!');
+    });
+
+    els.copyQuoteBtn.addEventListener('click', () => {
+      const r = Number(els.robuxInput.value) || 0;
+      const k = Number(els.krwInput.value) || 0;
+      if (r <= 0) {
+        showToast('계산할 로벅스 수량을 먼저 입력해주세요!');
+        return;
+      }
+      const taxLabel = state.includeTax ? `\n• 게임패스 설정가: ${getEffectiveRobux(r).toLocaleString('ko-KR')} R$ (30% 수수료 포함)` : '';
+      const baseRateLabel = `${(state.baseKrw / 10000).toLocaleString('ko-KR')}만 원당 ${state.baseRobux.toLocaleString('ko-KR')} R$ 기준`;
+      const quoteText = `🐰 [Bunny Robux 견적서]\n• 희망 수량: ${r.toLocaleString('ko-KR')} 로벅스\n• 예상 금액: ${k.toLocaleString('ko-KR')}원 (${baseRateLabel})${taxLabel}`;
+      copyTextToClipboard(quoteText, '견적서가 복사되었습니다! 디스코드 티켓에 붙여넣으세요.');
+    });
+
+    // 초기 실행 (기본 예시 700 로벅스 세팅)
+    updateRateDisplay();
+  </script>
+</body>
+</html>
